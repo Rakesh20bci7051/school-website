@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Manage notices')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('notices')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Notices</h1>
+    <a class="btn btn-primary" th:href="@{/admin/notices/new}">Add notice</a>
+  </div>
+  <p class="text-muted" th:if="${page.empty}">No notices yet.</p>
+  <div class="table-responsive" th:unless="${page.empty}">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Date</th><th>Title</th><th>PDF</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        <tr th:each="n : ${page.content}">
+          <td class="text-nowrap" th:text="${#temporals.format(n.noticeDate, 'dd MMM yyyy')}"></td>
+          <td th:text="${n.title}"></td>
+          <td><a th:if="${n.attachmentPath != null}" th:href="@{'/uploads/' + ${n.attachmentPath}}" target="_blank">Open</a></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/notices/{id}/edit(id=${n.id})}">Edit</a>
+            <form class="d-inline" th:action="@{/admin/notices/{id}/delete(id=${n.id})}" method="post"
+                  onsubmit="return confirm('Archive this notice? You can restore it later.')">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Archive</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <nav th:replace="~{fragments :: pager(${page}, '/admin/notices')}"></nav>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

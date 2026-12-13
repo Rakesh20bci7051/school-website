@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${album.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('albums')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <a th:href="@{/admin/albums}" class="small">&larr; All albums</a>
+  <h1 class="mt-2 mb-3" th:text="${album.title}">Album</h1>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5">Add photos</h2>
+      <form th:action="@{/admin/albums/{id}/images(id=${album.id})}" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label" for="files">Photos (JPG or PNG, up to 20 at a time, 5 MB each)</label>
+          <input id="files" type="file" name="files" accept="image/jpeg,image/png" multiple class="form-control" required>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="caption">Caption (optional, applied to all)</label>
+          <input id="caption" name="caption" maxlength="200" class="form-control">
+        </div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Upload</button></div>
+      </form>
+      <div class="form-text">Photos are resized to 1600 px wide and compressed automatically.</div>
+    </div>
+  </div>
+
+  <p class="text-muted" th:if="${page.empty}">No photos yet.</p>
+  <div class="row g-3">
+    <div class="col-6 col-md-3 col-lg-2" th:each="img : ${page.content}">
+      <div class="card h-100">
+        <img th:src="@{'/uploads/' + ${img.filePath}}" th:alt="${img.caption}" class="thumb-sm card-img-top" loading="lazy">
+        <div class="card-body p-2">
+          <div class="small text-truncate" th:text="${img.caption}">&nbsp;</div>
+          <form th:action="@{/admin/albums/images/{id}/delete(id=${img.id})}" method="post"
+                onsubmit="return confirm('Archive this photo? You can restore it later.')">
+            <button class="btn btn-sm btn-outline-danger w-100 mt-1" type="submit">Archive</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav th:replace="~{fragments :: pager(${page}, '/admin/albums/' + ${album.id})}"></nav>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

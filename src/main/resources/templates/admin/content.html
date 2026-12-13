@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Page text')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('content')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4" style="max-width:820px">
+  <h1 class="mb-3">Page text</h1>
+  <p class="text-muted">Edit the text shown on the Home, About, Admissions and Contact pages and in the footer.</p>
+  <form th:action="@{/admin/content}" method="post">
+    <div class="mb-3" th:each="c : ${contents}">
+      <label class="form-label fw-semibold" th:for="${c.contentKey}" th:text="${c.label}">Label</label>
+      <textarea class="form-control" th:id="${c.contentKey}" th:name="${c.contentKey}" th:text="${c.contentValue}"
+                th:rows="${c.contentKey == 'ABOUT_DETAILS' or c.contentKey == 'PRINCIPAL_MESSAGE' or c.contentKey == 'ADMISSION_PROCESS' or c.contentKey == 'HOME_INTRO'} ? 6 : 2"
+                maxlength="5000"></textarea>
+      <div class="form-text" th:if="${c.contentKey == 'CONTACT_MAP_URL'}">
+        On Google Maps choose Share, then Embed a map, and paste only the address inside src="...". It must start with https://www.google.com/maps/embed
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Save page text</button>
+  </form>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

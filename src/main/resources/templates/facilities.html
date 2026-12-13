@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Facilities')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('facilities')}"></nav>
+<main id="main-content" class="container site-main">
+  <h1 class="mb-4">Facilities</h1>
+  <p class="text-muted" th:if="${facilities.empty}">Facilities will be listed soon.</p>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4" th:each="f : ${facilities}">
+      <div class="card h-100">
+        <img th:if="${f.photoPath != null}" th:src="@{'/uploads/' + ${f.photoPath}}" th:alt="${f.name}" class="card-img-top thumb" loading="lazy">
+        <div th:unless="${f.photoPath != null}" class="placeholder-box">No photo</div>
+        <div class="card-body">
+          <h2 class="h5" th:text="${f.name}">Library</h2>
+          <p class="mb-0 preline" th:text="${f.description}"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

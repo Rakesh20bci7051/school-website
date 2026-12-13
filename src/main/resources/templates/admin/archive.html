@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Archive')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('archive')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4" style="max-width:820px">
+  <h1 class="mb-1">Archive</h1>
+  <p class="text-muted">Items you archived are hidden from the website. Restore them here.</p>
+
+  <h2 class="h5 mt-4">Notices</h2>
+  <p class="text-muted small" th:if="${notices.empty}">None</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="n : ${notices}">
+      <span th:text="${n.title}">title</span>
+      <form th:action="@{/admin/archive/notice/{id}/restore(id=${n.id})}" method="post"><button class="btn btn-sm btn-outline-primary" type="submit">Restore</button></form>
+    </li>
+  </ul>
+
+  <h2 class="h5 mt-4">Albums</h2>
+  <p class="text-muted small" th:if="${albums.empty}">None</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="a : ${albums}">
+      <span th:text="${a.title}">title</span>
+      <form th:action="@{/admin/archive/album/{id}/restore(id=${a.id})}" method="post"><button class="btn btn-sm btn-outline-primary" type="submit">Restore</button></form>
+    </li>
+  </ul>
+
+  <h2 class="h5 mt-4">Photos</h2>
+  <p class="text-muted small" th:if="${images.empty}">None</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex align-items-center gap-3" th:each="i : ${images}">
+      <img th:src="@{'/uploads/' + ${i.filePath}}" alt="" style="width:64px;height:48px;object-fit:cover" class="rounded" loading="lazy">
+      <span class="flex-grow-1"><span th:text="${i.album.title}">album</span>
+        <small class="text-muted" th:if="${i.caption != null}" th:text="${' · ' + i.caption}"></small></span>
+      <form th:action="@{/admin/archive/image/{id}/restore(id=${i.id})}" method="post"><button class="btn btn-sm btn-outline-primary" type="submit">Restore</button></form>
+    </li>
+  </ul>
+
+  <h2 class="h5 mt-4">Fee rows</h2>
+  <p class="text-muted small" th:if="${fees.empty}">None</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="f : ${fees}">
+      <span th:text="${f.className}">class</span>
+      <form th:action="@{/admin/archive/fee/{id}/restore(id=${f.id})}" method="post"><button class="btn btn-sm btn-outline-primary" type="submit">Restore</button></form>
+    </li>
+  </ul>
+
+  <h2 class="h5 mt-4">Facilities</h2>
+  <p class="text-muted small" th:if="${facilities.empty}">None</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="f : ${facilities}">
+      <span th:text="${f.name}">name</span>
+      <form th:action="@{/admin/archive/facility/{id}/restore(id=${f.id})}" method="post"><button class="btn btn-sm btn-outline-primary" type="submit">Restore</button></form>
+    </li>
+  </ul>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

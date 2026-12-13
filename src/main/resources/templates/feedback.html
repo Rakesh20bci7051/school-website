@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Feedback')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('feedback')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main id="main-content" class="container site-main">
+  <h1 class="mb-4">Feedback</h1>
+  <div class="row g-5">
+    <div class="col-lg-6">
+      <p class="text-muted">Complaints and suggestions are seen only by the school office. Reviews are shown here after approval.</p>
+      <form th:action="@{/feedback}" th:object="${form}" method="post">
+        <div class="mb-3">
+          <label class="form-label" for="type">What would you like to send?</label>
+          <select id="type" th:field="*{type}" class="form-select" required th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'"
+                  th:attr="aria-invalid=${#fields.hasErrors('type')}, aria-describedby=${#fields.hasErrors('type') ? 'type-error' : null}">
+            <option value="">Choose...</option>
+            <option value="COMPLAINT">Complaint (private)</option>
+            <option value="SUGGESTION">Suggestion (private)</option>
+            <option value="REVIEW">Review (public after approval)</option>
+          </select>
+          <div id="type-error" class="invalid-feedback" aria-live="polite" th:errors="*{type}"></div>
+        </div>
+        <div class="mb-3" id="ratingBox">
+          <label class="form-label" for="rating">Rating</label>
+          <select id="rating" th:field="*{rating}" class="form-select" th:classappend="${#fields.hasErrors('rating')} ? 'is-invalid'"
+                  th:attr="aria-invalid=${#fields.hasErrors('rating')}, aria-describedby=${#fields.hasErrors('rating') ? 'rating-error' : null}">
+            <option value="">Choose...</option>
+            <option th:each="r : ${#numbers.sequence(5, 1, -1)}" th:value="${r}" th:text="${r + ' / 5'}"></option>
+          </select>
+          <div id="rating-error" class="invalid-feedback" aria-live="polite" th:errors="*{rating}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="name">Your name</label>
+          <input id="name" type="text" th:field="*{name}" class="form-control" maxlength="100" autocomplete="name" required
+                 th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                 th:attr="aria-invalid=${#fields.hasErrors('name')}, aria-describedby=${#fields.hasErrors('name') ? 'name-error' : null}">
+          <div id="name-error" class="invalid-feedback" aria-live="polite" th:errors="*{name}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email (optional, if you want a reply)</label>
+          <input id="email" type="email" th:field="*{email}" class="form-control" maxlength="150" autocomplete="email"
+                 th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                 th:attr="aria-invalid=${#fields.hasErrors('email')}, aria-describedby=${#fields.hasErrors('email') ? 'email-error' : null}">
+          <div id="email-error" class="invalid-feedback" aria-live="polite" th:errors="*{email}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="message">Message</label>
+          <textarea id="message" th:field="*{message}" rows="5" maxlength="2000" class="form-control" required
+                    th:classappend="${#fields.hasErrors('message')} ? 'is-invalid'"
+                    th:attr="aria-invalid=${#fields.hasErrors('message')}, aria-describedby=${#fields.hasErrors('message') ? 'message-error' : null}"></textarea>
+          <div id="message-error" class="invalid-feedback" aria-live="polite" th:errors="*{message}"></div>
+        </div>
+        <!-- Honeypot: hidden from people, bots fill it -->
+        <div class="honeypot" aria-hidden="true">
+          <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <button type="submit" class="btn btn-gold btn-lg">Send</button>
+      </form>
+    </div>
+
+    <div class="col-lg-6">
+      <h2 class="h4">What parents say</h2>
+      <p class="text-muted" th:if="${reviews.empty}">No reviews yet.</p>
+      <div class="card mb-3" th:each="r : ${reviews}">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <strong th:text="${r.name}">Name</strong>
+            <span class="text-warning" th:text="${'★ ' + r.rating + ' / 5'}"></span>
+          </div>
+          <p class="mb-0 mt-2 preline" th:text="${r.message}"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script>
+  // Show the rating field only for reviews
+  const t = document.getElementById('type'), box = document.getElementById('ratingBox');
+  const rating = document.getElementById('rating');
+  function sync() {
+    box.hidden = t.value !== 'REVIEW';
+    rating.required = !box.hidden;
+  }
+  t.addEventListener('change', sync); sync();
+</script>
+</body>
+</html>
