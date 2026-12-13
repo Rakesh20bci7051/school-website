@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Feedback inbox')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('feedback')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <h1 class="mb-3">Feedback</h1>
+  <ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link" th:classappend="${type == null} ? 'active'" th:href="@{/admin/feedback}">All</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${type != null and type.name() == 'COMPLAINT'} ? 'active'" th:href="@{/admin/feedback(type='COMPLAINT')}">Complaints</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${type != null and type.name() == 'SUGGESTION'} ? 'active'" th:href="@{/admin/feedback(type='SUGGESTION')}">Suggestions</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${type != null and type.name() == 'REVIEW'} ? 'active'" th:href="@{/admin/feedback(type='REVIEW')}">Reviews</a></li>
+  </ul>
+
+  <p class="text-muted" th:if="${page.empty}">Nothing here yet.</p>
+  <div class="card mb-3" th:each="f : ${page.content}">
+    <div class="card-header d-flex justify-content-between flex-wrap gap-2">
+      <div>
+        <span class="badge text-bg-secondary" th:text="${f.type}">TYPE</span>
+        <strong class="ms-1" th:text="${f.name}">Name</strong>
+        <a class="small ms-1" th:if="${f.email != null}" th:href="'mailto:' + ${f.email}" th:text="${f.email}"></a>
+      </div>
+      <small class="text-muted" th:text="${#temporals.format(f.createdAt, 'dd MMM yyyy HH:mm')}"></small>
+    </div>
+    <div class="card-body">
+      <p class="preline" th:text="${f.message}"></p>
+      <p th:if="${f.rating != null}" class="text-warning mb-2" th:text="${'★ ' + f.rating + ' / 5'}"></p>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge" th:classappend="${f.status.name() == 'NEW'} ? 'text-bg-danger' : (${f.status.name() == 'READ'} ? 'text-bg-warning' : 'text-bg-success')" th:text="${f.status}">NEW</span>
+        <span class="badge text-bg-info" th:if="${f.type.name() == 'REVIEW'}" th:text="${'Review: ' + f.reviewStatus}"></span>
+
+        <form th:action="@{/admin/feedback/{id}/status(id=${f.id})}" method="post" class="d-inline">
+          <input type="hidden" name="value" value="READ">
+          <button class="btn btn-sm btn-outline-secondary" type="submit" th:disabled="${f.status.name() == 'READ'}">Mark read</button>
+        </form>
+        <form th:action="@{/admin/feedback/{id}/status(id=${f.id})}" method="post" class="d-inline">
+          <input type="hidden" name="value" value="RESOLVED">
+          <button class="btn btn-sm btn-outline-success" type="submit" th:disabled="${f.status.name() == 'RESOLVED'}">Mark resolved</button>
+        </form>
+        <th:block th:if="${f.type.name() == 'REVIEW'}">
+          <form th:action="@{/admin/feedback/{id}/review(id=${f.id})}" method="post" class="d-inline">
+            <input type="hidden" name="value" value="APPROVED">
+            <button class="btn btn-sm btn-success" type="submit" th:disabled="${f.reviewStatus.name() == 'APPROVED'}">Approve</button>
+          </form>
+          <form th:action="@{/admin/feedback/{id}/review(id=${f.id})}" method="post" class="d-inline">
+            <input type="hidden" name="value" value="REJECTED">
+            <button class="btn btn-sm btn-danger" type="submit" th:disabled="${f.reviewStatus.name() == 'REJECTED'}">Reject</button>
+          </form>
+        </th:block>
+      </div>
+    </div>
+  </div>
+  <nav th:replace="~{fragments :: pager(${page}, ${baseUrl})}"></nav>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

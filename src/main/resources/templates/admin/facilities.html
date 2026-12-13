@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Manage facilities')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('facilities')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <h1 class="mb-3">Facilities</h1>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <p class="text-muted" th:if="${facilities.empty}">No facilities yet.</p>
+      <ul class="list-group">
+        <li class="list-group-item d-flex align-items-center gap-3" th:each="f : ${facilities}">
+          <img th:if="${f.photoPath != null}" th:src="@{'/uploads/' + ${f.photoPath}}" alt="" style="width:64px;height:48px;object-fit:cover" class="rounded" loading="lazy">
+          <div class="flex-grow-1">
+            <div class="fw-semibold" th:text="${f.name}">Name</div>
+            <div class="small text-muted text-truncate" style="max-width:320px" th:text="${f.description}"></div>
+          </div>
+          <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/facilities(edit=${f.id})}">Edit</a>
+          <form th:action="@{/admin/facilities/{id}/delete(id=${f.id})}" method="post"
+                onsubmit="return confirm('Archive this facility? You can restore it later.')">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Archive</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+    <div class="col-lg-5">
+      <div class="card"><div class="card-body">
+        <h2 class="h5" th:text="${facility.id == null} ? 'Add facility' : 'Edit facility'">Facility</h2>
+        <form th:action="@{/admin/facilities/save}" th:object="${facility}" method="post" enctype="multipart/form-data" novalidate>
+          <input type="hidden" th:field="*{id}">
+          <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <input id="name" th:field="*{name}" class="form-control" maxlength="150" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{name}"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea id="description" th:field="*{description}" rows="4" maxlength="2000" class="form-control"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="photo">Photo (JPG or PNG, max 5 MB)</label>
+            <input id="photo" type="file" name="photo" accept="image/jpeg,image/png" class="form-control">
+            <div class="form-text" th:if="${facility.photoPath != null}">A photo is already set. Choose a file only to replace it.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="sortOrder">Display order (smaller first)</label>
+            <input id="sortOrder" type="number" th:field="*{sortOrder}" class="form-control">
+          </div>
+          <button class="btn btn-primary" type="submit">Save facility</button>
+          <a class="btn btn-link" th:if="${facility.id != null}" th:href="@{/admin/facilities}">Cancel</a>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

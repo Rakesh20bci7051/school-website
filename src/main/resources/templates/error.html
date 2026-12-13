@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Page not found')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('')}"></nav>
+<main id="main-content" class="container site-main text-center">
+  <h1 class="display-4">Something went wrong</h1>
+  <p class="lead text-muted">The page you asked for could not be shown. It may have moved or been removed.</p>
+  <a class="btn btn-gold" th:href="@{/}">Go to the home page</a>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

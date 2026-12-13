@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Manage gallery')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('albums')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <h1 class="mb-3">Gallery albums</h1>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <p class="text-muted" th:if="${page.empty}">No albums yet. Create the first one.</p>
+      <ul class="list-group">
+        <li class="list-group-item d-flex align-items-center gap-3" th:each="a : ${page.content}">
+          <img th:if="${a.coverPath != null}" th:src="@{'/uploads/' + ${a.coverPath}}" alt="" style="width:64px;height:48px;object-fit:cover" class="rounded" loading="lazy">
+          <div class="flex-grow-1">
+            <a class="fw-semibold" th:href="@{/admin/albums/{id}(id=${a.id})}" th:text="${a.title}">Album</a>
+            <div class="small text-muted" th:text="${a.description}"></div>
+          </div>
+          <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/albums/{id}(id=${a.id})}">Photos</a>
+          <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/albums(edit=${a.id})}">Rename</a>
+          <form th:action="@{/admin/albums/{id}/delete(id=${a.id})}" method="post"
+                onsubmit="return confirm('Archive this album? You can restore it later.')">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Archive</button>
+          </form>
+        </li>
+      </ul>
+      <nav th:replace="~{fragments :: pager(${page}, '/admin/albums')}"></nav>
+    </div>
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5" th:text="${album.id == null} ? 'New album' : 'Rename album'">New album</h2>
+          <form th:action="@{/admin/albums/save}" th:object="${album}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+              <label class="form-label" for="title">Title</label>
+              <input id="title" th:field="*{title}" class="form-control" maxlength="150" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+              <div class="invalid-feedback" th:errors="*{title}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="description">Description (optional)</label>
+              <input id="description" th:field="*{description}" class="form-control" maxlength="500">
+            </div>
+            <button class="btn btn-primary" type="submit">Save album</button>
+            <a class="btn btn-link" th:if="${album.id != null}" th:href="@{/admin/albums}">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

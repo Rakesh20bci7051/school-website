@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notices')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('notices')}"></nav>
+<main id="main-content" class="container site-main">
+  <header class="page-heading">
+    <span class="eyebrow">School updates</span>
+    <h1>Notices</h1>
+    <p>Announcements and important updates from the school office.</p>
+  </header>
+  <section class="empty-state" th:if="${page.empty}" aria-labelledby="notices-empty-heading">
+    <span class="empty-state-mark" aria-hidden="true">i</span>
+    <h2 id="notices-empty-heading" class="empty-state-title">No new notices</h2>
+    <p>There are no announcements at the moment. Please check back for future school updates.</p>
+    <a th:href="@{/contact}" class="btn btn-outline-primary mt-2">Contact the school</a>
+  </section>
+  <article class="card mb-3" th:each="n : ${page.content}">
+    <div class="card-body">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <h2 class="h5 mb-1" th:text="${n.title}">Title</h2>
+        <span class="badge text-bg-light border" th:text="${#temporals.format(n.noticeDate, 'dd MMM yyyy')}">date</span>
+      </div>
+      <p class="mt-2 mb-2 preline" th:text="${n.content}"></p>
+      <a th:if="${n.attachmentPath != null}" th:href="@{'/uploads/' + ${n.attachmentPath}}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+        Download PDF: <span th:text="${n.attachmentName}">file.pdf</span>
+      </a>
+    </div>
+  </article>
+  <nav th:replace="~{fragments :: pager(${page}, '/notices')}"></nav>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

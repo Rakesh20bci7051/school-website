@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Gallery')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('gallery')}"></nav>
+<main id="main-content" class="container site-main">
+  <header class="page-heading">
+    <span class="eyebrow">Life on campus</span>
+    <h1>School gallery</h1>
+    <p>Browse photos and highlights from school events and activities.</p>
+  </header>
+  <p class="empty-state" th:if="${page.empty}">
+    <span class="empty-state-title">No albums to show yet</span>
+    New school photos will appear here when they are available.
+  </p>
+  <div class="row g-4" th:unless="${page.empty}">
+    <div class="col-sm-6 col-lg-4" th:each="a : ${page.content}">
+      <a th:href="@{/gallery/{id}(id=${a.id})}" class="card album-card h-100 text-decoration-none text-dark">
+        <img th:if="${a.coverPath != null}" th:src="@{'/uploads/' + ${a.coverPath}}" th:alt="${a.title}" class="card-img-top album-cover" loading="lazy">
+        <div th:unless="${a.coverPath != null}" class="placeholder-box album-cover">Photos coming soon</div>
+        <div class="card-body">
+          <span class="album-link-label">View album <span aria-hidden="true">→</span></span>
+          <h2 class="h5 mt-2 mb-2" th:text="${a.title}">Annual day</h2>
+          <p class="small text-muted mb-0" th:text="${a.description}"></p>
+        </div>
+      </a>
+    </div>
+  </div>
+  <nav th:replace="~{fragments :: pager(${page}, '/gallery')}"></nav>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

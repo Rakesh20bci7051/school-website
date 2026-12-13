@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('dashboard')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <h1 class="mb-4">Dashboard</h1>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <a th:href="@{/admin/feedback}" class="card text-decoration-none h-100">
+        <div class="card-body">
+          <div class="display-5" th:text="${newFeedback}">0</div>
+          <div class="text-muted">new feedback to read</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-6">
+      <a th:href="@{/admin/feedback(type='REVIEW')}" class="card text-decoration-none h-100">
+        <div class="card-body">
+          <div class="display-5" th:text="${pendingReviews}">0</div>
+          <div class="text-muted">reviews waiting for approval</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h4 mb-0">Recent notices</h2>
+    <a class="btn btn-primary btn-sm" th:href="@{/admin/notices/new}">Add notice</a>
+  </div>
+  <p class="text-muted" th:if="${recentNotices.empty}">No notices yet.</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between" th:each="n : ${recentNotices}">
+      <a th:href="@{/admin/notices/{id}/edit(id=${n.id})}" th:text="${n.title}">Title</a>
+      <small class="text-muted" th:text="${#temporals.format(n.noticeDate, 'dd MMM yyyy')}"></small>
+    </li>
+  </ul>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>
