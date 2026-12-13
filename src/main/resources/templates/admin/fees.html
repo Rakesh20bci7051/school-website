@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Manage fees')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('fees')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <h1 class="mb-3">Fee table</h1>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <p class="text-muted" th:if="${fees.empty}">No fee rows yet.</p>
+      <div class="table-responsive" th:unless="${fees.empty}">
+        <table class="table align-middle">
+          <thead><tr><th>Order</th><th>Class</th><th class="text-end">Admission</th><th class="text-end">Tuition/mo</th><th class="text-end">Other/yr</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="f : ${fees}">
+              <td th:text="${f.sortOrder}"></td>
+              <td th:text="${f.className}"></td>
+              <td class="text-end" th:text="${f.admissionFee}"></td>
+              <td class="text-end" th:text="${f.tuitionFee}"></td>
+              <td class="text-end" th:text="${f.otherFee}"></td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/fees(edit=${f.id})}">Edit</a>
+                <form class="d-inline" th:action="@{/admin/fees/{id}/delete(id=${f.id})}" method="post"
+                      onsubmit="return confirm('Archive this fee row? You can restore it later.')">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Archive</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card"><div class="card-body">
+        <h2 class="h5" th:text="${fee.id == null} ? 'Add fee row' : 'Edit fee row'">Fee</h2>
+        <form th:action="@{/admin/fees/save}" th:object="${fee}" method="post" novalidate>
+          <input type="hidden" th:field="*{id}">
+          <div class="mb-3">
+            <label class="form-label" for="className">Class</label>
+            <input id="className" th:field="*{className}" class="form-control" maxlength="50" placeholder="e.g. Class 1 to 3" th:classappend="${#fields.hasErrors('className')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{className}"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="admissionFee">Admission fee (one time, ₹)</label>
+            <input id="admissionFee" type="number" step="0.01" min="0" th:field="*{admissionFee}" class="form-control" th:classappend="${#fields.hasErrors('admissionFee')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{admissionFee}"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="tuitionFee">Tuition fee (per month, ₹)</label>
+            <input id="tuitionFee" type="number" step="0.01" min="0" th:field="*{tuitionFee}" class="form-control" th:classappend="${#fields.hasErrors('tuitionFee')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{tuitionFee}"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="otherFee">Other charges (per year, ₹)</label>
+            <input id="otherFee" type="number" step="0.01" min="0" th:field="*{otherFee}" class="form-control" th:classappend="${#fields.hasErrors('otherFee')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{otherFee}"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="sortOrder">Display order (smaller first)</label>
+            <input id="sortOrder" type="number" th:field="*{sortOrder}" class="form-control">
+          </div>
+          <button class="btn btn-primary" type="submit">Save fee</button>
+          <a class="btn btn-link" th:if="${fee.id != null}" th:href="@{/admin/fees}">Cancel</a>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

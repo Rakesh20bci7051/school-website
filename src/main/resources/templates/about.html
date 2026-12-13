@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('About')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('about')}"></nav>
+<main id="main-content" class="container site-main">
+  <header class="page-heading">
+    <span class="eyebrow">Get to know us</span>
+    <h1>About our school</h1>
+    <p>Learn about our school and the people guiding our community.</p>
+  </header>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="content-panel about-details h-100" aria-labelledby="about-details-heading">
+        <h2 id="about-details-heading" class="h4">Our school</h2>
+        <p class="preline mb-0" th:text="${site['ABOUT_DETAILS']}"></p>
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <aside class="card principal-card h-100" aria-labelledby="principal-heading">
+        <div class="card-body">
+          <span class="eyebrow text-primary">A message from our leadership</span>
+          <h2 id="principal-heading" class="h4 mt-2">Principal's message</h2>
+          <blockquote class="principal-quote preline" th:text="${site['PRINCIPAL_MESSAGE']}"></blockquote>
+          <p class="principal-name" th:text="${site['PRINCIPAL_NAME']}"></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Contact')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('contact')}"></nav>
+<main id="main-content" class="container site-main">
+  <h1 class="mb-4">Contact us</h1>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <dl class="content-panel mb-4">
+        <dt>Address</dt><dd class="preline" th:text="${site['CONTACT_ADDRESS']}"></dd>
+        <dt>Phone</dt><dd><a th:href="'tel:' + ${site['CONTACT_PHONE']}" th:text="${site['CONTACT_PHONE']}"></a></dd>
+        <dt>Email</dt><dd><a th:href="'mailto:' + ${site['CONTACT_EMAIL']}" th:text="${site['CONTACT_EMAIL']}"></a></dd>
+      </dl>
+      <a th:href="@{/feedback}" class="btn btn-gold">Send us a message</a>
+    </div>
+    <div class="col-lg-7">
+      <iframe th:if="${!#strings.isEmpty(site['CONTACT_MAP_URL'])}" class="map-frame rounded" th:src="${site['CONTACT_MAP_URL']}"
+              loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing the school location"></iframe>
+      <div class="content-panel h-100 d-flex align-items-center" th:if="${#strings.isEmpty(site['CONTACT_MAP_URL'])}">
+        <p class="text-muted">Map coming soon.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
