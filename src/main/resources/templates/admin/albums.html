@@ -15,6 +15,7 @@
           <div class="flex-grow-1">
             <a class="fw-semibold" th:href="@{/admin/albums/{id}(id=${a.id})}" th:text="${a.title}">Album</a>
             <div class="small text-muted" th:text="${a.description}"></div>
+            <span class="badge text-bg-light border" th:text="${a.category}">Campus</span>
           </div>
           <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/albums/{id}(id=${a.id})}">Photos</a>
           <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/albums(edit=${a.id})}">Rename</a>
@@ -40,6 +41,12 @@
             <div class="mb-3">
               <label class="form-label" for="description">Description (optional)</label>
               <input id="description" th:field="*{description}" class="form-control" maxlength="500">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="category">Category</label>
+              <select id="category" th:field="*{category}" class="form-select">
+                <option th:each="category : ${categories}" th:value="${category}" th:text="${category}">Campus</option>
+              </select>
             </div>
             <button class="btn btn-primary" type="submit">Save album</button>
             <a class="btn btn-link" th:if="${album.id != null}" th:href="@{/admin/albums}">Cancel</a>

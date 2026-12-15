@@ -19,24 +19,38 @@ public class PublicController {
     private final FacilityRepository facilities;
     private final GalleryAlbumRepository albums;
     private final GalleryImageRepository images;
+    private final LeadershipMessageRepository leadershipMessages;
+    private final HomeHeroImageRepository homeHeroImages;
 
     public PublicController(NoticeRepository notices, FeeRepository fees, FacilityRepository facilities,
-                            GalleryAlbumRepository albums, GalleryImageRepository images) {
+                            GalleryAlbumRepository albums, GalleryImageRepository images,
+                            LeadershipMessageRepository leadershipMessages,
+                            HomeHeroImageRepository homeHeroImages) {
         this.notices = notices;
         this.fees = fees;
         this.facilities = facilities;
         this.albums = albums;
         this.images = images;
+        this.leadershipMessages = leadershipMessages;
+        this.homeHeroImages = homeHeroImages;
     }
 
     @GetMapping("/")
     public String home(Model m) {
         m.addAttribute("notices", notices.findTop5ByDeletedFalseOrderByNoticeDateDescIdDesc());
+        m.addAttribute("homeHeroImages", homeHeroImages.findByDeletedFalseOrderByIdAsc());
+        m.addAttribute("featuredFacilities",
+                facilities.findByDeletedFalseOrderBySortOrderAscIdAsc().stream().limit(3).toList());
+        m.addAttribute("featuredAlbums",
+                albums.findByDeletedFalseOrderByCreatedAtDesc(PageRequest.of(0, 2)).getContent().stream()
+                        .filter(album -> album.getCoverPath() != null)
+                        .toList());
         return "index";
     }
 
     @GetMapping("/about")
-    public String about() {
+    public String about(Model model) {
+        model.addAttribute("leadershipMessages", leadershipMessages.findByDeletedFalseOrderBySortOrderAscIdAsc());
         return "about";
     }
 

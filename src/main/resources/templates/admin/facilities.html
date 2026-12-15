@@ -11,10 +11,12 @@
       <p class="text-muted" th:if="${facilities.empty}">No facilities yet.</p>
       <ul class="list-group">
         <li class="list-group-item d-flex align-items-center gap-3" th:each="f : ${facilities}">
-          <img th:if="${f.photoPath != null}" th:src="@{'/uploads/' + ${f.photoPath}}" alt="" style="width:64px;height:48px;object-fit:cover" class="rounded" loading="lazy">
+          <img th:if="${!f.allPhotoPaths.empty}" th:src="@{'/uploads/' + ${f.allPhotoPaths[0]}}"
+               alt="" style="width:64px;height:48px;object-fit:cover" class="rounded" loading="lazy">
           <div class="flex-grow-1">
             <div class="fw-semibold" th:text="${f.name}">Name</div>
             <div class="small text-muted text-truncate" style="max-width:320px" th:text="${f.description}"></div>
+            <div class="small text-muted" th:text="|${f.allPhotoPaths.size()} photo(s)|">0 photos</div>
           </div>
           <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/facilities(edit=${f.id})}">Edit</a>
           <form th:action="@{/admin/facilities/{id}/delete(id=${f.id})}" method="post"
@@ -39,9 +41,9 @@
             <textarea id="description" th:field="*{description}" rows="4" maxlength="2000" class="form-control"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="photo">Photo (JPG or PNG, max 5 MB)</label>
-            <input id="photo" type="file" name="photo" accept="image/jpeg,image/png" class="form-control">
-            <div class="form-text" th:if="${facility.photoPath != null}">A photo is already set. Choose a file only to replace it.</div>
+            <label class="form-label" for="photos">Facility photos</label>
+            <input id="photos" type="file" name="photos" accept="image/jpeg,image/png" class="form-control" multiple>
+            <div class="form-text">Choose multiple JPG or PNG images (up to 5 MB each). New photos are added to the slideshow.</div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="sortOrder">Display order (smaller first)</label>
@@ -50,6 +52,22 @@
           <button class="btn btn-primary" type="submit">Save facility</button>
           <a class="btn btn-link" th:if="${facility.id != null}" th:href="@{/admin/facilities}">Cancel</a>
         </form>
+        <section class="mt-4" th:if="${facility.id != null and !facility.allPhotoPaths.empty}">
+          <h3 class="h6">Current photos</h3>
+          <div class="row g-2">
+            <div class="col-6" th:each="photo, iter : ${facility.allPhotoPaths}">
+              <div class="facility-admin-photo">
+                <img th:src="@{'/uploads/' + ${photo}}" th:alt="|${facility.name}, photo ${iter.count}|"
+                     loading="lazy">
+                <form th:action="@{/admin/facilities/{id}/photos/remove(id=${facility.id})}" method="post"
+                      onsubmit="return confirm('Remove this photo from the facility?')">
+                  <input type="hidden" name="photoPath" th:value="${photo}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger w-100">Remove photo</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
       </div></div>
     </div>
   </div>

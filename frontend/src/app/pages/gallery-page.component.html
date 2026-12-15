@@ -1,0 +1,54 @@
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <p class="eyebrow">Life at school</p>
+    <h1>Little moments.<br><em>Lasting memories.</em></h1>
+    <p>A glimpse of the people, places and experiences that make up our community.</p>
+  </div>
+</section>
+<section class="container section-space">
+  <nav class="gallery-filters" aria-label="Filter gallery by category">
+    @for (category of categories; track category) {
+      <button type="button" [class.active]="activeCategory() === category"
+              [attr.aria-pressed]="activeCategory() === category"
+              (click)="selectCategory(category)">{{ category }}</button>
+    }
+  </nav>
+  @if (loading()) {
+    <div class="page-loading" role="status">Loading the gallery…</div>
+  } @else if (error()) {
+    <div class="page-error" role="alert">{{ error() }}</div>
+  } @else if (data(); as pageData) {
+    @if (pageData.items.length) {
+      <div class="gallery-grid">
+        @for (album of pageData.items; track album.id) {
+          <article class="gallery-album">
+            <a class="gallery-card" [routerLink]="['/gallery', album.id]">
+              @if (album.coverUrl) {
+                <img [src]="album.coverUrl" [alt]="album.title" loading="lazy">
+              } @else {
+                <span class="facility-placeholder" aria-hidden="true"><span>GV</span></span>
+              }
+              <span class="album-card-label"><span aria-hidden="true">▧</span> PHOTO ALBUM</span>
+              <span class="gallery-card-caption">
+                <small>{{ album.category }}</small>
+                <strong>{{ album.title }}</strong>
+                <span class="album-card-open">View album <span aria-hidden="true">↗</span></span>
+              </span>
+            </a>
+          </article>
+        }
+      </div>
+      @if (pageData.totalPages > 1) {
+        <nav class="pagination" aria-label="Gallery pagination">
+          <button type="button" class="button button-outline" [disabled]="pageData.first"
+                  (click)="load(pageData.page - 1)">Previous</button>
+          <span>Page {{ pageData.page + 1 }} of {{ pageData.totalPages }}</span>
+          <button type="button" class="button button-outline" [disabled]="pageData.last"
+                  (click)="load(pageData.page + 1)">Next</button>
+        </nav>
+      }
+    } @else {
+      <p class="empty-note">School photographs will be added to the gallery soon.</p>
+    }
+  }
+</section>

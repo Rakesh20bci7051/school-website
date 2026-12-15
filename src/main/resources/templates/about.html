@@ -11,20 +11,69 @@
   </header>
   <div class="row g-4">
     <div class="col-lg-7">
-      <section class="content-panel about-details h-100" aria-labelledby="about-details-heading">
+      <section class="content-panel about-details" aria-labelledby="about-details-heading">
         <h2 id="about-details-heading" class="h4">Our school</h2>
         <p class="preline mb-0" th:text="${site['ABOUT_DETAILS']}"></p>
       </section>
     </div>
     <div class="col-lg-5">
-      <aside class="card principal-card h-100" aria-labelledby="principal-heading">
-        <div class="card-body">
-          <span class="eyebrow text-primary">A message from our leadership</span>
-          <h2 id="principal-heading" class="h4 mt-2">Principal's message</h2>
-          <blockquote class="principal-quote preline" th:text="${site['PRINCIPAL_MESSAGE']}"></blockquote>
-          <p class="principal-name" th:text="${site['PRINCIPAL_NAME']}"></p>
+      <section class="leadership-section" aria-labelledby="leadership-heading">
+        <header class="leadership-heading">
+          <span class="eyebrow">Meet our leaders</span>
+          <h2 id="leadership-heading" class="h4 mt-2">Messages from leadership</h2>
+        </header>
+        <div class="card leadership-empty" th:if="${leadershipMessages.empty}">
+          <div class="card-body">Leadership messages will be shared here soon.</div>
         </div>
-      </aside>
+        <div class="leadership-slideshow" data-leadership-slideshow
+             th:unless="${leadershipMessages.empty}" role="region" aria-roledescription="carousel"
+             aria-label="Messages from school leadership">
+          <div class="leadership-track">
+            <article class="leadership-slide" th:each="leader, iter : ${leadershipMessages}"
+                     th:classappend="${iter.first} ? ' is-active'"
+                     data-leadership-slide role="group" aria-roledescription="slide"
+                     th:attr="aria-label=|Message ${iter.count} of ${leadershipMessages.size()}|">
+              <div class="card leadership-card">
+                <a class="gallery-lightbox leadership-photo-link"
+                   th:if="${leader.photoPath != null}"
+                   th:href="@{'/uploads/' + ${leader.photoPath}}"
+                   th:attr="aria-label=|View ${leader.name}'s portrait|">
+                  <img th:src="@{'/uploads/' + ${leader.photoPath}}"
+                       th:alt="|Portrait of ${leader.name}|"
+                       class="leadership-photo" th:loading="${iter.first ? 'eager' : 'lazy'}">
+                </a>
+                <div class="leadership-photo-placeholder" th:unless="${leader.photoPath != null}"
+                     aria-hidden="true">Portrait not added</div>
+                <div class="card-body">
+                  <span class="eyebrow" th:text="${leader.title}">Principal</span>
+                  <blockquote class="principal-quote preline" th:text="${leader.message}"></blockquote>
+                  <p class="principal-name" th:text="${leader.name}">Leader name</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="leadership-controls" th:if="${leadershipMessages.size() > 1}">
+            <div class="leadership-navigation">
+              <button type="button" class="leadership-slide-arrow" data-leadership-previous
+                      aria-label="Previous leadership message">‹</button>
+              <div class="leadership-indicators" aria-label="Choose a leadership message">
+                <button type="button" class="leadership-slide-indicator"
+                        th:each="leader, iter : ${leadershipMessages}"
+                        th:classappend="${iter.first} ? ' is-active'"
+                        th:attr="data-leadership-slide-to=${iter.index}, aria-label=|Show message ${iter.count}|, aria-pressed=${iter.first}">
+                  <span class="visually-hidden" th:text="|Message ${iter.count}|">Message</span>
+                </button>
+              </div>
+              <button type="button" class="leadership-slide-arrow" data-leadership-next
+                      aria-label="Next leadership message">›</button>
+            </div>
+            <button type="button" class="leadership-slideshow-toggle" data-leadership-toggle>Pause</button>
+          </div>
+          <span class="visually-hidden" data-leadership-status aria-live="polite"
+                th:if="${leadershipMessages.size() > 1}"
+                th:text="|Message 1 of ${leadershipMessages.size()}|">Message 1</span>
+        </div>
+      </section>
     </div>
   </div>
 </main>

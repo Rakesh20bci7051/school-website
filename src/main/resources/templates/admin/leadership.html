@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Leadership messages')}"></head>
+<body>
+<nav th:replace="~{fragments :: adminNav('leadership')}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<main class="container my-4">
+  <header class="mb-4">
+    <h1 class="mb-2">Leadership messages</h1>
+    <p class="text-muted mb-0">Add each leader's portrait and message. Active messages appear as a slideshow on the About page.</p>
+  </header>
+  <div class="row g-4 align-items-start">
+    <section class="col-lg-7" aria-label="Current leadership messages">
+      <p class="text-muted" th:if="${messages.empty}">No leadership messages yet.</p>
+      <div class="list-group">
+        <article class="list-group-item d-flex align-items-start gap-3" th:each="message : ${messages}">
+          <img th:if="${message.photoPath != null}" th:src="@{'/uploads/' + ${message.photoPath}}"
+               th:alt="|Portrait of ${message.name}|"
+               class="leadership-admin-photo rounded" loading="lazy">
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold" th:text="|${message.title} · ${message.name}|">Principal · Name</div>
+            <p class="small text-muted mb-0 leadership-admin-message" th:text="${message.message}"></p>
+          </div>
+          <div class="d-flex flex-column flex-sm-row gap-2">
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/leadership(edit=${message.id})}">Edit</a>
+            <form th:action="@{/admin/leadership/{id}/archive(id=${message.id})}" method="post"
+                  onsubmit="return confirm('Archive this leadership message? You can restore it later.')">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+            </form>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="col-lg-5" aria-label="Leadership message form">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5" th:text="${leader.id == null} ? 'Add a leader' : 'Edit leadership message'">Add a leader</h2>
+          <form th:action="@{/admin/leadership/save}" th:object="${leader}" method="post"
+                enctype="multipart/form-data" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+              <label class="form-label" for="leader-name">Name</label>
+              <input id="leader-name" th:field="*{name}" class="form-control" maxlength="150"
+                     th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+              <div class="invalid-feedback" th:errors="*{name}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="leader-title">Role or title</label>
+              <input id="leader-title" th:field="*{title}" class="form-control" maxlength="100"
+                     placeholder="For example, Principal"
+                     th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+              <div class="invalid-feedback" th:errors="*{title}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="leader-message">Message</label>
+              <textarea id="leader-message" th:field="*{message}" rows="6" maxlength="5000"
+                        class="form-control" th:classappend="${#fields.hasErrors('message')} ? 'is-invalid'"></textarea>
+              <div class="invalid-feedback" th:errors="*{message}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="leader-photo">Portrait photo</label>
+              <input id="leader-photo" type="file" name="photo" accept="image/jpeg,image/png" class="form-control">
+              <div class="form-text">JPG or PNG, up to 5 MB. Uploading another photo replaces the current portrait.</div>
+              <img th:if="${leader.photoPath != null}" th:src="@{'/uploads/' + ${leader.photoPath}}"
+                   th:alt="|Current portrait of ${leader.name}|"
+                   class="leadership-admin-preview mt-2 rounded" loading="lazy">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="leader-order">Display order (smaller first)</label>
+              <input id="leader-order" type="number" th:field="*{sortOrder}" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-primary">Save message</button>
+            <a class="btn btn-link" th:if="${leader.id != null}" th:href="@{/admin/leadership}">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

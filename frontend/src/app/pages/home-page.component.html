@@ -1,0 +1,157 @@
+@if (loading()) {
+  <div class="container page-loading" role="status">Loading school information…</div>
+} @else if (error()) {
+  <div class="container page-error" role="alert">{{ error() }}</div>
+} @else if (data(); as vm) {
+  <section class="hero-section">
+    <div class="container hero-layout">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✦</span> Welcome to {{ vm.content['SCHOOL_NAME'] }}</p>
+        <h1>{{ vm.content['HOME_BANNER_TITLE'] || 'Learning starts with a sense of wonder.' }}</h1>
+        <p class="hero-description">{{ vm.content['HOME_BANNER_TEXT'] }}</p>
+        <div class="hero-actions">
+          <a class="button button-primary" routerLink="/admissions">Explore admissions <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" routerLink="/about">Get to know us <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-promise">
+          <span class="promise-symbol" aria-hidden="true">✳</span>
+          <span>A thoughtful place to learn, grow and belong.</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Moments from our school community">
+        @if (mainAlbum; as album) {
+          <a class="hero-photo hero-photo-main" [routerLink]="['/gallery', album.id]" [attr.aria-label]="'View ' + album.title">
+            @if (album.coverUrl) {
+              <img [src]="album.coverUrl" [alt]="album.title" fetchpriority="high">
+            }
+            <span class="photo-caption">
+              <span>From our school community</span>
+              <strong>{{ album.title }}</strong>
+              <small>Explore the gallery <span aria-hidden="true">↗</span></small>
+            </span>
+          </a>
+        } @else {
+          <div class="hero-photo hero-photo-main photo-placeholder" aria-hidden="true">
+            <span class="placeholder-sun"></span>
+            <span class="placeholder-hill hill-one"></span>
+            <span class="placeholder-hill hill-two"></span>
+            <span class="placeholder-caption">Room to learn. Space to grow.</span>
+          </div>
+        }
+        @if (secondAlbum; as album) {
+          <a class="hero-photo hero-photo-small" [routerLink]="['/gallery', album.id]" [attr.aria-label]="'View ' + album.title">
+            @if (album.coverUrl) {
+              <img [src]="album.coverUrl" [alt]="album.title" loading="lazy">
+            }
+            <span>{{ album.title }}</span>
+          </a>
+        }
+        <div class="hero-stamp"><span aria-hidden="true">✦</span><strong>Curiosity<br>in bloom</strong></div>
+      </div>
+    </div>
+    <div class="hero-bottom-line" aria-hidden="true"></div>
+  </section>
+
+  <section class="intro-section section-space">
+    <div class="container intro-layout">
+      <div class="section-heading">
+        <p class="eyebrow">A school for becoming</p>
+        <h2>Every day is a chance to discover <em>what’s possible.</em></h2>
+      </div>
+      <div class="intro-copy">
+        <p>{{ vm.content['HOME_INTRO'] }}</p>
+        <a class="text-link" routerLink="/about">Discover our approach <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="container value-grid">
+      <article class="value-card">
+        <span class="value-number">01</span>
+        <span class="value-icon" aria-hidden="true">✳</span>
+        <h3>Curious minds</h3>
+        <p>Learning that invites students to ask, explore and make meaningful connections.</p>
+      </article>
+      <article class="value-card value-card-featured">
+        <span class="value-number">02</span>
+        <span class="value-icon" aria-hidden="true">⌁</span>
+        <h3>Strong foundations</h3>
+        <p>A supportive environment where confidence, care and character can take root.</p>
+      </article>
+      <article class="value-card">
+        <span class="value-number">03</span>
+        <span class="value-icon" aria-hidden="true">↗</span>
+        <h3>Room to flourish</h3>
+        <p>Opportunities to build skills, find interests and grow at an individual pace.</p>
+      </article>
+    </div>
+  </section>
+
+  @if (vm.facilities.length) {
+    <section class="campus-section section-space">
+      <div class="container">
+        <div class="section-topline">
+          <div class="section-heading">
+            <p class="eyebrow">Made for discovery</p>
+            <h2>Spaces that bring learning to life.</h2>
+          </div>
+          <a class="text-link" routerLink="/facilities">Explore our campus <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="facility-grid">
+          @for (facility of vm.facilities; track facility.id; let i = $index) {
+            <article class="facility-tile" [class.facility-tile-large]="i === 0">
+              @if (facility.photos[0]) {
+                <img [src]="facility.photos[0]" [alt]="facility.name" loading="lazy">
+              } @else {
+                <div class="facility-placeholder" aria-hidden="true"><span>GV</span></div>
+              }
+              <div class="facility-overlay">
+                <span>On campus</span>
+                <h3>{{ facility.name }}</h3>
+                <p>{{ facility.description }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (vm.notices.length) {
+    <section class="notice-section section-space">
+      <div class="container notice-layout">
+        <div class="notice-intro">
+          <p class="eyebrow">The latest from school</p>
+          <h2>Notes for our community.</h2>
+          <p>Important updates and information for families.</p>
+          <a class="text-link" routerLink="/notices">View all notices <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="notice-list">
+          @for (notice of vm.notices; track notice.id) {
+            <a class="notice-row" routerLink="/notices">
+              <time [attr.datetime]="notice.noticeDate">{{ notice.noticeDate | date:'d MMM' }}</time>
+              <span class="notice-row-title">{{ notice.title }}</span>
+              <span class="notice-arrow" aria-hidden="true">↗</span>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (vm.campusPhotos.length) {
+    <section class="campus-banner section-space">
+      <div class="container campus-banner-inner">
+        <div class="campus-photo-stack">
+          @for (photo of vm.campusPhotos.slice(0, 3); track photo; let i = $index) {
+            <img [src]="photo" [class]="'campus-photo campus-photo-' + i" alt="School campus" loading="lazy">
+          }
+        </div>
+        <div class="campus-banner-copy">
+          <p class="eyebrow">A place to feel at home</p>
+          <h2>Grow together.<br><em>Go further.</em></h2>
+          <a class="button button-light" routerLink="/contact">Come say hello <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  }
+}

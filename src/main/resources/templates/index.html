@@ -6,47 +6,235 @@
 
 <header class="hero">
   <div class="container hero-grid">
-    <div>
-      <span class="hero-eyebrow" th:text="${site['SCHOOL_NAME']}">Our school</span>
+    <div class="hero-copy">
+      <span class="hero-eyebrow">Welcome to <strong th:text="${site['SCHOOL_NAME']}">our school</strong></span>
       <h1 th:text="${site['HOME_BANNER_TITLE']}">Welcome</h1>
       <p class="lead mb-4" th:text="${site['HOME_BANNER_TEXT']}"></p>
-      <div class="d-flex flex-wrap gap-3">
+      <div class="hero-actions">
         <a th:href="@{/admissions}" class="btn btn-gold btn-lg">Explore admissions</a>
-        <a th:href="@{/contact}" class="btn btn-outline-light btn-lg">Plan a visit</a>
+        <a th:href="@{/contact}" class="btn btn-outline-light btn-lg">Get in touch <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="hero-footnote"><span class="hero-footnote-mark" aria-hidden="true">✦</span> A place to learn, grow and find your path.</p>
+    </div>
+    <div class="hero-side">
+      <div class="hero-photo-stage" th:if="${not featuredAlbums.empty}">
+        <a class="hero-photo-main" th:href="@{/gallery/{id}(id=${featuredAlbums[0].id})}">
+          <img th:src="@{'/uploads/' + ${featuredAlbums[0].coverPath}}"
+               th:alt="${featuredAlbums[0].title}" fetchpriority="high">
+          <span class="hero-photo-overlay">
+            <span class="hero-photo-kicker">From our school community</span>
+            <span class="hero-photo-title" th:text="${featuredAlbums[0].title}">School moments</span>
+            <span class="hero-photo-link">Explore the gallery <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+        <a class="hero-photo-secondary" th:if="${featuredAlbums.size() > 1}"
+           th:href="@{/gallery/{id}(id=${featuredAlbums[1].id})}">
+          <img th:src="@{'/uploads/' + ${featuredAlbums[1].coverPath}}"
+               th:alt="${featuredAlbums[1].title}" loading="lazy">
+          <span th:text="${featuredAlbums[1].title}">More school moments</span>
+        </a>
+        <span class="hero-photo-stamp" aria-hidden="true">Learning · character · community</span>
+      </div>
+      <div class="hero-illustration" th:if="${featuredAlbums.empty}"
+           role="img" aria-label="Illustration of a welcoming school campus">
+        <svg viewBox="0 0 640 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="320" y1="24" x2="320" y2="368" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#DDF1F2"/>
+              <stop offset="1" stop-color="#F8F3E9"/>
+            </linearGradient>
+            <linearGradient id="building" x1="205" y1="148" x2="430" y2="375" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFFDF8"/>
+              <stop offset="1" stop-color="#E9E3D6"/>
+            </linearGradient>
+          </defs>
+          <rect x="22" y="18" width="596" height="385" rx="28" fill="url(#sky)"/>
+          <circle cx="488" cy="107" r="44" fill="#F5C96A"/>
+          <path d="M22 287c87-42 156-37 241 2 89 41 194 43 355-12v126H22V287Z" fill="#B8D7C2"/>
+          <path d="M22 333c105-37 189-26 281 14 92 40 211 36 315-3v59H22v-70Z" fill="#7FAE91"/>
+          <path d="M170 204 320 111l150 93v161H170V204Z" fill="url(#building)" stroke="#D8D0C1" stroke-width="4"/>
+          <path d="m145 210 175-111 175 111H145Z" fill="#C77A53"/>
+          <path d="M300 125h40v52h-40z" fill="#F5C96A"/>
+          <path d="M320 137v27m-12-13.5h24" stroke="#FFF8E8" stroke-linecap="round" stroke-width="4"/>
+          <path d="M201 231h43v55h-43zm67 0h43v55h-43zm85 0h43v55h-43zm67 0h43v55h-43z" fill="#A8D4D4" stroke="#FFFDF8" stroke-width="6"/>
+          <path d="M288 298h64v67h-64z" fill="#557D78"/>
+          <path d="M305 313h30v52h-30z" fill="#F5C96A"/>
+          <path d="M109 279c14-34 25-42 42-46m-15 58c2-26 11-43 27-54m348 48c-9-32-21-46-38-54m23 66c-1-26-8-43-23-56" stroke="#577F68" stroke-linecap="round" stroke-width="8"/>
+          <circle cx="125" cy="275" r="25" fill="#739C78"/>
+          <circle cx="530" cy="280" r="27" fill="#739C78"/>
+          <path d="M92 365h456" stroke="#F3E7CE" stroke-linecap="round" stroke-width="8"/>
+        </svg>
+        <span class="illustration-caption">Curious minds. Bright futures.</span>
       </div>
     </div>
-    <aside class="hero-panel" aria-labelledby="explore-heading">
-      <h2 id="explore-heading">Explore our school</h2>
-      <ul class="hero-panel-links">
-        <li><a th:href="@{/about}">Our story</a></li>
-        <li><a th:href="@{/facilities}">Campus facilities</a></li>
-        <li><a th:href="@{/notices}">Latest notices</a></li>
-      </ul>
-    </aside>
   </div>
 </header>
 
 <main id="main-content" class="container site-main">
-  <section class="intro-panel section-block">
-    <span class="eyebrow text-primary">A place to learn and grow</span>
-    <h2 class="h3 mt-2 mb-3">Our school</h2>
-    <p class="fs-5 preline" th:text="${site['HOME_INTRO']}"></p>
-  </section>
-
-  <section class="section-block">
-    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-      <h2>Latest notices</h2>
-      <a th:href="@{/notices}" class="fw-semibold flex-shrink-0">All notices <span aria-hidden="true">→</span></a>
-    </div>
-    <p class="text-muted" th:if="${notices.empty}">No notices have been posted yet.</p>
-    <div class="list-group">
-      <a th:each="n : ${notices}" th:href="@{/notices}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-        <span><span th:text="${n.title}">Title</span>
-          <span th:if="${n.attachmentPath != null}" class="badge text-bg-secondary ms-2">PDF</span></span>
-        <time class="text-muted text-nowrap ms-3" th:datetime="${n.noticeDate}" th:text="${#temporals.format(n.noticeDate, 'dd MMM yyyy')}">date</time>
+  <section class="home-pathways section-block" aria-labelledby="pathways-heading">
+    <header class="home-pathways-heading">
+      <span class="eyebrow">Explore Green Valley</span>
+      <h2 id="pathways-heading" class="h3 mt-2 mb-0">Everything you need to know</h2>
+    </header>
+    <div class="home-pathways-grid">
+      <a class="home-pathway" th:href="@{/about}">
+        <span class="home-pathway-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 26V9.5L16 4l11 5.5V26H5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M11 26v-8h10v8M10 12h2m8 0h2m-12 4h2m8 0h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="home-pathway-copy">
+          <span class="home-pathway-kicker">Get to know us</span>
+          <span class="home-pathway-title">Our school</span>
+          <span class="home-pathway-description">Discover our story, leadership, and learning community.</span>
+        </span>
+        <span class="home-pathway-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="home-pathway" th:href="@{/admissions}">
+        <span class="home-pathway-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="m3 12 13-7 13 7-13 7-13-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M8 15v7c4.8 4 11.2 4 16 0v-7m5-3v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="home-pathway-copy">
+          <span class="home-pathway-kicker">Plan your next step</span>
+          <span class="home-pathway-title">Admissions &amp; fees</span>
+          <span class="home-pathway-description">Find the application process, fee details, and guidance.</span>
+        </span>
+        <span class="home-pathway-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="home-pathway" th:href="@{/facilities}">
+        <span class="home-pathway-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4.5 26V11L16 5l11.5 6v15H4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M10 14h4v4h-4zm8 0h4v4h-4zm-2 12v-6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="home-pathway-copy">
+          <span class="home-pathway-kicker">Discover the campus</span>
+          <span class="home-pathway-title">Facilities</span>
+          <span class="home-pathway-description">Explore the spaces and resources that support learning.</span>
+        </span>
+        <span class="home-pathway-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
   </section>
+
+  <section class="intro-panel section-block"
+           th:classappend="${not homeHeroImages.empty} ? ' has-campus-background'">
+    <div class="campus-photo-backdrop" th:if="${not homeHeroImages.empty}" data-campus-background aria-hidden="true">
+      <img th:each="image, iter : ${homeHeroImages}"
+           th:src="@{'/uploads/' + ${image.imagePath}}"
+           th:classappend="${iter.first} ? ' is-active'"
+           class="campus-background-image" alt=""
+           th:attr="aria-hidden=${!iter.first}" th:loading="${iter.first ? 'eager' : 'lazy'}">
+    </div>
+    <button class="campus-background-toggle" type="button" data-campus-background-toggle
+            th:if="${homeHeroImages.size() > 1}" aria-label="Pause campus photo slideshow">
+      Pause photos
+    </button>
+    <span class="eyebrow">A place to learn and grow</span>
+    <h2 class="h3 mt-2 mb-3">Learning starts here</h2>
+    <p class="fs-5 preline" th:text="${site['HOME_INTRO']}"></p>
+  </section>
+
+  <section class="section-block notices-section" aria-labelledby="notices-heading">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Stay informed</span>
+        <h2 id="notices-heading" class="mt-2 mb-0">Latest school updates</h2>
+        <p class="text-muted mt-2 mb-0">Important notices and information for our school community.</p>
+      </div>
+      <a th:href="@{/notices}" class="section-link">View all notices <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="notice-empty" th:if="${notices.empty}">There are no new notices right now. Please check back soon.</p>
+    <div class="notice-board-grid" th:if="${notices != null and !notices.empty}">
+      <a th:each="n : ${notices}" th:href="@{/notices}" class="notice-board-item">
+        <time class="notice-date" th:datetime="${n.noticeDate}">
+          <span class="notice-date-day" th:text="${#temporals.format(n.noticeDate, 'dd')}">01</span>
+          <span class="notice-date-month" th:text="${#temporals.format(n.noticeDate, 'MMM')}">JAN</span>
+        </time>
+        <span class="notice-board-copy">
+          <span class="notice-board-title" th:text="${n.title}">School notice</span>
+          <span class="notice-board-meta">
+            <span th:text="${#temporals.format(n.noticeDate, 'dd MMM yyyy')}">01 Jan 2026</span>
+            <span th:if="${n.attachmentPath != null}" class="notice-attachment">PDF attached</span>
+          </span>
+        </span>
+        <span class="notice-board-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section-block home-facilities-section" aria-labelledby="home-facilities-heading"
+           th:if="${not featuredFacilities.empty}">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Explore the campus</span>
+        <h2 id="home-facilities-heading" class="mt-2 mb-0">Spaces that support learning</h2>
+        <p class="text-muted mt-2 mb-0">Take a closer look at some of the spaces students use every day.</p>
+      </div>
+      <a th:href="@{/facilities}" class="section-link">Explore all facilities <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4" th:each="facility : ${featuredFacilities}">
+        <a th:href="@{/facilities}" class="home-facility-card">
+          <img th:if="${not facility.allPhotoPaths.empty}"
+               th:src="@{'/uploads/' + ${facility.allPhotoPaths[0]}}"
+               th:alt="${facility.name}" loading="lazy">
+          <span th:unless="${not facility.allPhotoPaths.empty}" class="home-facility-placeholder"
+                aria-hidden="true">Campus facility</span>
+          <span class="home-facility-copy">
+            <span class="home-facility-kicker">On campus</span>
+            <strong class="home-facility-title" th:text="${facility.name}">School facility</strong>
+            <span class="home-facility-description" th:text="${facility.description}"></span>
+            <span class="home-facility-link">Discover this space <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block campus-life-section" th:if="${not featuredAlbums.empty}">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">A glimpse of school life</span>
+        <h2 class="mt-2 mb-0">Moments that bring us together</h2>
+        <p class="text-muted mt-2">Explore recent memories from our school community.</p>
+      </div>
+      <div class="carousel-controls" aria-label="Featured albums">
+        <button type="button" class="carousel-control" data-carousel-prev aria-label="Previous albums" aria-controls="campusCarousel">←</button>
+        <button type="button" class="carousel-control" data-carousel-next aria-label="Next albums" aria-controls="campusCarousel">→</button>
+      </div>
+    </div>
+    <div id="campusCarousel" class="campus-carousel" data-horizontal-carousel role="region"
+         aria-label="Featured school albums" aria-roledescription="carousel" tabindex="0">
+      <a th:each="album : ${featuredAlbums}" th:href="@{/gallery/{id}(id=${album.id})}"
+         class="campus-album-card" data-carousel-item>
+        <img th:src="@{'/uploads/' + ${album.coverPath}}" th:alt="${album.title}" loading="lazy">
+        <span class="campus-album-content">
+          <span class="campus-album-kicker">From the gallery</span>
+          <span class="campus-album-title" th:text="${album.title}">School memories</span>
+          <span class="campus-album-description" th:text="${album.description}"></span>
+          <span class="campus-album-link">Explore album <span aria-hidden="true">↗</span></span>
+        </span>
+      </a>
+    </div>
+    <div class="carousel-progress" aria-hidden="true"><span></span></div>
+    <p class="visually-hidden" data-carousel-status aria-live="polite"></p>
+  </section>
+
+  <section class="section-block admissions-callout">
+    <div>
+      <span class="eyebrow">Start a conversation</span>
+      <h2 class="mt-2">Take the next step with confidence.</h2>
+      <p class="mb-0">Learn about the application process, fees and how to get in touch with our school.</p>
+    </div>
+    <a th:href="@{/admissions}" class="btn btn-gold btn-lg">Admissions &amp; fees <span aria-hidden="true">→</span></a>
+  </section>
+
 </main>
 
 <footer th:replace="~{fragments :: footer}"></footer>

@@ -1,0 +1,58 @@
+<section class="page-hero page-hero-compact">
+  <div class="container page-hero-inner">
+    <a class="text-link back-link" routerLink="/gallery">← Back to gallery</a>
+    @if (data(); as vm) {
+      <p class="eyebrow">{{ vm.album.category }} album</p>
+      <h1>{{ vm.album.title }}</h1>
+      @if (vm.album.description) { <p>{{ vm.album.description }}</p> }
+    }
+  </div>
+</section>
+<section class="container section-space">
+  @if (loading()) {
+    <div class="page-loading" role="status">Loading this album…</div>
+  } @else if (error()) {
+    <div class="page-error" role="alert">{{ error() }}</div>
+  } @else if (data(); as vm) {
+    @if (vm.images.items.length) {
+      <div class="album-image-grid">
+        @for (image of vm.images.items; track image.id; let i = $index) {
+          <figure>
+            <button type="button" class="album-photo-button" (click)="openImage(i)"
+                    [attr.aria-label]="'View ' + (image.caption || vm.album.title) + ' full screen'">
+              <img [src]="image.fileUrl" [alt]="image.caption || vm.album.title" loading="lazy">
+              <span aria-hidden="true">⤢</span>
+            </button>
+            @if (image.caption) { <figcaption>{{ image.caption }}</figcaption> }
+          </figure>
+        }
+      </div>
+      @if (vm.images.totalPages > 1) {
+        <nav class="pagination" aria-label="Album pagination">
+          <button type="button" class="button button-outline" [disabled]="vm.images.first"
+                  (click)="load(vm.album.id, vm.images.page - 1)">Previous</button>
+          <span>Page {{ vm.images.page + 1 }} of {{ vm.images.totalPages }}</span>
+          <button type="button" class="button button-outline" [disabled]="vm.images.last"
+                  (click)="load(vm.album.id, vm.images.page + 1)">Next</button>
+        </nav>
+      }
+    } @else {
+      <p class="empty-note">This album does not have any photographs yet.</p>
+    }
+  }
+</section>
+@if (selectedImage; as image) {
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer"
+       (click)="closeOnBackdrop($event)">
+    <button class="lightbox-close" type="button" (click)="closeViewer()" aria-label="Close photo viewer">×</button>
+    <button class="lightbox-arrow lightbox-previous" type="button" (click)="showPrevious()"
+            aria-label="Previous photo">‹</button>
+    <figure class="lightbox-figure">
+      <img [src]="image.fileUrl" [alt]="image.caption || data()?.album?.title || 'School photo'">
+      @if (image.caption) { <figcaption>{{ image.caption }}</figcaption> }
+    </figure>
+    <button class="lightbox-arrow lightbox-next" type="button" (click)="showNext()"
+            aria-label="Next photo">›</button>
+    <span class="lightbox-count">{{ (selectedIndex() ?? 0) + 1 }} / {{ data()?.images?.items?.length }}</span>
+  </div>
+}

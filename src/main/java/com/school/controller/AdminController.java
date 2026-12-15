@@ -11,11 +11,15 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+
+    private static final Set<String> LEADERSHIP_CONTENT_KEYS = Set.of("PRINCIPAL_NAME", "PRINCIPAL_MESSAGE");
 
     private final AdminUserRepository admins;
     private final FeedbackRepository feedback;
@@ -73,13 +77,13 @@ public class AdminController {
     // ---- page text (home banner, about, contact ...) ----
     @GetMapping("/content")
     public String contentForm(Model m) {
-        m.addAttribute("contents", contents.findAll());
+        m.addAttribute("contents", editableContents());
         return "admin/content";
     }
 
     @PostMapping("/content")
     public String saveContent(@RequestParam Map<String, String> params, RedirectAttributes ra) {
-        for (PageContent c : contents.findAll()) {
+        for (PageContent c : editableContents()) {
             if (!params.containsKey(c.getContentKey())) continue;
             String v = params.get(c.getContentKey()).trim();
             if (v.length() > 5000) {
@@ -96,5 +100,11 @@ public class AdminController {
         }
         ra.addFlashAttribute("success", "Page text saved.");
         return "redirect:/admin/content";
+    }
+
+    private List<PageContent> editableContents() {
+        return contents.findAll().stream()
+                .filter(content -> !LEADERSHIP_CONTENT_KEYS.contains(content.getContentKey()))
+                .toList();
     }
 }

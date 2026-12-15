@@ -4,23 +4,127 @@
 <body>
 <nav th:replace="~{fragments :: navbar('contact')}"></nav>
 <main id="main-content" class="container site-main">
-  <h1 class="mb-4">Contact us</h1>
-  <div class="row g-4">
-    <div class="col-lg-5">
-      <dl class="content-panel mb-4">
-        <dt>Address</dt><dd class="preline" th:text="${site['CONTACT_ADDRESS']}"></dd>
-        <dt>Phone</dt><dd><a th:href="'tel:' + ${site['CONTACT_PHONE']}" th:text="${site['CONTACT_PHONE']}"></a></dd>
-        <dt>Email</dt><dd><a th:href="'mailto:' + ${site['CONTACT_EMAIL']}" th:text="${site['CONTACT_EMAIL']}"></a></dd>
-      </dl>
-      <a th:href="@{/feedback}" class="btn btn-gold">Send us a message</a>
+  <header class="page-heading">
+    <span class="eyebrow">We’re here to help</span>
+    <h1>Contact the school</h1>
+    <p>Find our address and contact details, or send a message to the school office.</p>
+  </header>
+  <section class="row g-4 contact-info-grid" aria-label="School contact details">
+    <div class="col-lg-4">
+      <article class="contact-card h-100">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M25.5 13.5c0 7-9.5 15-9.5 15s-9.5-8-9.5-15a9.5 9.5 0 1 1 19 0Z" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="16" cy="13" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        </span>
+        <span class="contact-card-kicker">Visit us</span>
+        <h2>School address</h2>
+        <address class="contact-card-value preline" th:text="${site['CONTACT_ADDRESS']}"></address>
+        <div class="contact-card-actions">
+          <button type="button" class="contact-copy-button" data-copy-value
+                  th:data-copy-value="${site['CONTACT_ADDRESS']}" data-copy-label="address"
+                  th:if="${!#strings.isEmpty(site['CONTACT_ADDRESS'])}">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="7" y="6" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            Copy address
+          </button>
+          <a th:if="${!#strings.isEmpty(site['CONTACT_MAP_URL'])}"
+             th:href="${site['CONTACT_MAP_URL']}" target="_blank" rel="noopener noreferrer"
+             class="contact-card-link">Open map <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
     </div>
-    <div class="col-lg-7">
-      <iframe th:if="${!#strings.isEmpty(site['CONTACT_MAP_URL'])}" class="map-frame rounded" th:src="${site['CONTACT_MAP_URL']}"
-              loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing the school location"></iframe>
-      <div class="content-panel h-100 d-flex align-items-center" th:if="${#strings.isEmpty(site['CONTACT_MAP_URL'])}">
-        <p class="text-muted">Map coming soon.</p>
-      </div>
+    <div class="col-lg-4">
+      <article class="contact-card h-100">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M10.2 5.5h-3A2.2 2.2 0 0 0 5 7.7c0 10.7 8.6 19.3 19.3 19.3a2.2 2.2 0 0 0 2.2-2.2v-3l-6-2-2.1 3.1a16 16 0 0 1-7.6-7.6l3.1-2.1-2-6h-3.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="contact-card-kicker">Call us</span>
+        <h2>Phone</h2>
+        <a class="contact-card-value" th:href="'tel:' + ${site['CONTACT_PHONE']}"
+           th:text="${site['CONTACT_PHONE']}"></a>
+        <div class="contact-card-actions">
+          <button type="button" class="contact-copy-button" data-copy-value
+                  th:data-copy-value="${site['CONTACT_PHONE']}" data-copy-label="phone number"
+                  th:if="${!#strings.isEmpty(site['CONTACT_PHONE'])}">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="7" y="6" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            Copy number
+          </button>
+        </div>
+      </article>
     </div>
+    <div class="col-lg-4">
+      <article class="contact-card h-100">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="7" width="24" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m6 10 10 8 10-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="contact-card-kicker">Write to us</span>
+        <h2>Email</h2>
+        <a class="contact-card-value" th:href="'mailto:' + ${site['CONTACT_EMAIL']}"
+           th:text="${site['CONTACT_EMAIL']}"></a>
+        <div class="contact-card-actions">
+          <button type="button" class="contact-copy-button" data-copy-value
+                  th:data-copy-value="${site['CONTACT_EMAIL']}" data-copy-label="email address"
+                  th:if="${!#strings.isEmpty(site['CONTACT_EMAIL'])}">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="7" y="6" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            Copy email
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="row g-4 align-items-stretch contact-follow-up">
+    <div class="col-lg-8">
+      <section class="contact-map-section h-100" aria-labelledby="contact-map-heading">
+        <div class="contact-map-heading">
+          <span class="eyebrow">Find your way</span>
+          <h2 id="contact-map-heading" class="h4 mt-2">Visit our campus</h2>
+        </div>
+        <iframe th:if="${!#strings.isEmpty(site['CONTACT_MAP_URL'])}" class="map-frame"
+                th:src="${site['CONTACT_MAP_URL']}" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                title="Map showing the school location"></iframe>
+        <div class="contact-map-placeholder" th:if="${#strings.isEmpty(site['CONTACT_MAP_URL'])}">
+          <span class="contact-map-pin" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M25.5 13.5c0 7-9.5 15-9.5 15s-9.5-8-9.5-15a9.5 9.5 0 1 1 19 0Z" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="16" cy="13" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <p class="mb-0">The school’s map location will appear here once it has been added.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <aside class="contact-message-card h-100">
+        <span class="contact-message-mark" aria-hidden="true">✦</span>
+        <span class="eyebrow">We’re listening</span>
+        <h2 class="h4 mt-2">How can we help?</h2>
+        <p>Send a private suggestion or complaint to the school office, or leave a review for approval.</p>
+        <a th:href="@{/feedback}" class="btn btn-gold">Send feedback <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </div>
+
+  <div class="contact-copy-toast" data-contact-toast role="status" aria-live="polite"
+       aria-atomic="true" hidden>
+    <span class="contact-toast-icon" aria-hidden="true">✓</span>
+    <span data-contact-toast-message></span>
   </div>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>

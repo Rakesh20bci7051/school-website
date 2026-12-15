@@ -21,14 +21,20 @@ public class AdminArchiveController {
     private final GalleryImageRepository images;
     private final FeeRepository fees;
     private final FacilityRepository facilities;
+    private final LeadershipMessageRepository leadershipMessages;
+    private final HomeHeroImageRepository homeHeroImages;
 
     public AdminArchiveController(NoticeRepository notices, GalleryAlbumRepository albums,
-                                  GalleryImageRepository images, FeeRepository fees, FacilityRepository facilities) {
+                                  GalleryImageRepository images, FeeRepository fees, FacilityRepository facilities,
+                                  LeadershipMessageRepository leadershipMessages,
+                                  HomeHeroImageRepository homeHeroImages) {
         this.notices = notices;
         this.albums = albums;
         this.images = images;
         this.fees = fees;
         this.facilities = facilities;
+        this.leadershipMessages = leadershipMessages;
+        this.homeHeroImages = homeHeroImages;
     }
 
     @GetMapping
@@ -38,6 +44,8 @@ public class AdminArchiveController {
         m.addAttribute("images", images.findByDeletedTrueOrderByDeletedAtDesc());
         m.addAttribute("fees", fees.findByDeletedTrueOrderByDeletedAtDesc());
         m.addAttribute("facilities", facilities.findByDeletedTrueOrderByDeletedAtDesc());
+        m.addAttribute("leadershipMessages", leadershipMessages.findByDeletedTrueOrderByDeletedAtDesc());
+        m.addAttribute("homeHeroImages", homeHeroImages.findByDeletedTrueOrderByDeletedAtDesc());
         return "admin/archive";
     }
 
@@ -48,6 +56,8 @@ public class AdminArchiveController {
             case "album" -> restoreOne(albums, id);
             case "fee" -> restoreOne(fees, id);
             case "facility" -> restoreOne(facilities, id);
+            case "leadership" -> restoreOne(leadershipMessages, id);
+            case "home-hero-image" -> restoreOne(homeHeroImages, id);
             case "image" -> images.findById(id).ifPresent(img -> {
                 img.restore();
                 images.save(img);

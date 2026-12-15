@@ -1,8 +1,10 @@
 package com.school.service;
 
 import com.school.model.AdminUser;
+import com.school.model.LeadershipMessage;
 import com.school.model.PageContent;
 import com.school.repository.AdminUserRepository;
+import com.school.repository.LeadershipMessageRepository;
 import com.school.repository.PageContentRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -19,14 +21,17 @@ import java.util.Map;
 public class DataInitializer implements CommandLineRunner {
 
 	private final AdminUserRepository admins;
+	private final LeadershipMessageRepository leadershipMessages;
 	private final PageContentRepository contents;
 	private final PasswordEncoder encoder;
 	private final String adminUser;
 	private final String adminPass;
 
-	public DataInitializer(AdminUserRepository admins, PageContentRepository contents, PasswordEncoder encoder,
+	public DataInitializer(AdminUserRepository admins, LeadershipMessageRepository leadershipMessages,
+			PageContentRepository contents, PasswordEncoder encoder,
 			@Value("${app.admin.username}") String adminUser, @Value("${app.admin.password}") String adminPass) {
 		this.admins = admins;
+		this.leadershipMessages = leadershipMessages;
 		this.contents = contents;
 		this.encoder = encoder;
 		this.adminUser = adminUser;
@@ -69,5 +74,17 @@ public class DataInitializer implements CommandLineRunner {
 				contents.save(c);
 			}
 		});
+
+		if (leadershipMessages.count() == 0) {
+			String name = contents.findByContentKey("PRINCIPAL_NAME").map(PageContent::getContentValue).orElse("");
+			String message = contents.findByContentKey("PRINCIPAL_MESSAGE").map(PageContent::getContentValue).orElse("");
+			if (!name.isBlank() && !message.isBlank()) {
+				LeadershipMessage principal = new LeadershipMessage();
+				principal.setName(name.trim());
+				principal.setTitle("Principal");
+				principal.setMessage(message.trim());
+				leadershipMessages.save(principal);
+			}
+		}
 	}
 }

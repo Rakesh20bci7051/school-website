@@ -4,19 +4,29 @@
 <body>
 <nav th:replace="~{fragments :: navbar('admissions')}"></nav>
 <main id="main-content" class="container site-main">
-  <h1 class="mb-4">Admissions and fees</h1>
+  <header class="page-heading">
+    <span class="eyebrow">Plan your next step</span>
+    <h1>Admissions and fees</h1>
+    <p>Find the application process and current fee information, and contact the school if you need help.</p>
+  </header>
 
-  <section class="content-panel section-block">
-    <h2 class="h4">How to apply</h2>
-    <p class="preline" th:text="${site['ADMISSION_PROCESS']}"></p>
+  <section class="content-panel admissions-process section-block" aria-labelledby="admissions-process-heading">
+    <span class="eyebrow">Getting started</span>
+    <h2 id="admissions-process-heading" class="h4 mt-2">How to apply</h2>
+    <p class="preline mb-0" th:text="${site['ADMISSION_PROCESS']}"></p>
+    <a th:href="@{/contact}" class="btn btn-outline-primary mt-4">Contact the school <span aria-hidden="true">→</span></a>
   </section>
 
-  <section class="section-block">
-    <h2 class="h4">Fee structure</h2>
+  <section class="content-panel admissions-fees section-block" aria-labelledby="fee-structure-heading">
+    <span class="eyebrow">Fees at a glance</span>
+    <h2 id="fee-structure-heading" class="h4 mt-2">Fee structure</h2>
     <p class="text-muted mb-3">Fees are listed by class. Contact the school office if you have questions.</p>
-    <p class="text-muted" th:if="${fees.empty}">The fee table will be published soon.</p>
+    <div class="empty-state" th:if="${fees.empty}">
+      <span class="empty-state-title">Fee information coming soon</span>
+      <p class="mb-0">Please contact the school office if you need fee details.</p>
+    </div>
     <div class="table-responsive" th:unless="${fees.empty}">
-      <table class="table table-striped table-bordered align-middle">
+      <table class="table table-striped table-bordered align-middle mb-0">
         <thead class="table-light">
           <tr><th>Class</th><th class="text-end">Admission fee (once)</th><th class="text-end">Tuition (per month)</th><th class="text-end">Other charges (per year)</th></tr>
         </thead>

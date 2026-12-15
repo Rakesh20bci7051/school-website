@@ -4,14 +4,19 @@ import com.school.model.Facility;
 import com.school.repository.FacilityRepository;
 import com.school.service.FileStorageService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/admin/facilities")
@@ -34,27 +39,63 @@ public class AdminFacilityController {
 
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("facility") Facility form, BindingResult br,
-                       @RequestParam(value = "photo", required = false) MultipartFile photo,
+                       @RequestParam(value = "photos", required = false) List<MultipartFile> photos,
                        Model m, RedirectAttributes ra) {
         if (br.hasErrors()) {
             m.addAttribute("facilities", repo.findByDeletedFalseOrderBySortOrderAscIdAsc());
+            if (form.getId() != null) {
+                repo.findById(form.getId()).ifPresent(existing -> {
+                    form.setPhotoPath(existing.getPhotoPath());
+                    form.setPhotoPaths(new ArrayList<>(existing.getPhotoPaths()));
+                });
+            }
             return "admin/facilities";
         }
-        Facility f = form.getId() == null ? new Facility() : repo.findById(form.getId()).orElse(new Facility());
+        Facility f = form.getId() == null ? new Facility()
+                : repo.findById(form.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         f.setName(form.getName().trim());
         f.setDescription(form.getDescription() == null || form.getDescription().isBlank() ? null : form.getDescription().trim());
         f.setSortOrder(form.getSortOrder());
-        if (photo != null && !photo.isEmpty()) {
-            try {
-                f.setPhotoPath(storage.saveImage(photo));
-            } catch (IllegalArgumentException | IOException e) {
-                ra.addFlashAttribute("error", e.getMessage());
-                return "redirect:/admin/facilities";
+        int uploaded = 0;
+        int rejected = 0;
+        if (photos != null) {
+            for (MultipartFile photo : photos) {
+                if (photo.isEmpty()) continue;
+                try {
+                    f.getPhotoPaths().add(storage.saveImage(photo));
+                    uploaded++;
+                } catch (IllegalArgumentException | IOException e) {
+                    rejected++;
+                }
             }
         }
         repo.save(f);
-        ra.addFlashAttribute("success", "Facility saved.");
+        if (uploaded > 0) ra.addFlashAttribute("success", "Facility saved. " + uploaded + " photo(s) added.");
+        else ra.addFlashAttribute("success", "Facility saved.");
+        if (rejected > 0) {
+            ra.addFlashAttribute("error", rejected
+                    + " photo(s) could not be uploaded. Only valid JPG/PNG images up to 5 MB are allowed.");
+        }
         return "redirect:/admin/facilities";
+    }
+
+    @PostMapping("/{id}/photos/remove")
+    public String removePhoto(@PathVariable Long id, @RequestParam String photoPath, RedirectAttributes ra) {
+        Facility facility = repo.findById(id).filter(f -> !f.isDeleted())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        boolean removed;
+        if (Objects.equals(facility.getPhotoPath(), photoPath)) {
+            facility.setPhotoPath(null);
+            removed = true;
+        } else {
+            removed = facility.getPhotoPaths().remove(photoPath);
+        }
+        if (!removed) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        repo.save(facility);
+        ra.addFlashAttribute("success", "Photo removed from facility.");
+        return "redirect:/admin/facilities?edit=" + id;
     }
 
     @PostMapping("/{id}/delete")

@@ -5,11 +5,15 @@
 <nav th:replace="~{fragments :: navbar('feedback')}"></nav>
 <div th:replace="~{fragments :: flash}"></div>
 <main id="main-content" class="container site-main">
-  <h1 class="mb-4">Feedback</h1>
-  <div class="row g-5">
+  <header class="page-heading">
+    <span class="eyebrow">A conversation with our community</span>
+    <h1>Feedback</h1>
+    <p>Share a private complaint or suggestion with the school office, or leave a review for publication after approval.</p>
+  </header>
+  <div class="row g-4">
     <div class="col-lg-6">
-      <p class="text-muted">Complaints and suggestions are seen only by the school office. Reviews are shown here after approval.</p>
-      <form th:action="@{/feedback}" th:object="${form}" method="post">
+      <section class="content-panel feedback-form-panel h-100" aria-label="Send feedback">
+        <form th:action="@{/feedback}" th:object="${form}" method="post">
         <div class="mb-3">
           <label class="form-label" for="type">What would you like to send?</label>
           <select id="type" th:field="*{type}" class="form-select" required th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'"
@@ -56,13 +60,17 @@
           <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         </div>
         <button type="submit" class="btn btn-gold btn-lg">Send</button>
-      </form>
+        </form>
+      </section>
     </div>
 
-    <div class="col-lg-6">
-      <h2 class="h4">What parents say</h2>
-      <p class="text-muted" th:if="${reviews.empty}">No reviews yet.</p>
-      <div class="card mb-3" th:each="r : ${reviews}">
+    <aside class="col-lg-6 feedback-reviews" aria-labelledby="feedback-reviews-heading">
+      <header class="feedback-reviews-heading">
+        <span class="eyebrow">Community voices</span>
+        <h2 id="feedback-reviews-heading" class="h4 mt-2">What parents say</h2>
+      </header>
+      <p class="empty-state" th:if="${reviews.empty}">No approved reviews yet.</p>
+      <article class="card feedback-review-card mb-3" th:each="r : ${reviews}">
         <div class="card-body">
           <div class="d-flex justify-content-between">
             <strong th:text="${r.name}">Name</strong>
@@ -70,8 +78,8 @@
           </div>
           <p class="mb-0 mt-2 preline" th:text="${r.message}"></p>
         </div>
-      </div>
-    </div>
+      </article>
+    </aside>
   </div>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>

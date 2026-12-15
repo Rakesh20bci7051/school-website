@@ -54,6 +54,30 @@
       <form th:action="@{/admin/archive/facility/{id}/restore(id=${f.id})}" method="post"><button class="btn btn-sm btn-outline-primary" type="submit">Restore</button></form>
     </li>
   </ul>
+
+  <h2 class="h5 mt-4">Leadership messages</h2>
+  <p class="text-muted small" th:if="${leadershipMessages.empty}">None</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="leader : ${leadershipMessages}">
+      <span th:text="|${leader.title} · ${leader.name}|">Title · name</span>
+      <form th:action="@{/admin/archive/leadership/{id}/restore(id=${leader.id})}" method="post">
+        <button class="btn btn-sm btn-outline-primary" type="submit">Restore</button>
+      </form>
+    </li>
+  </ul>
+
+  <h2 class="h5 mt-4">Homepage campus photos</h2>
+  <p class="text-muted small" th:if="${homeHeroImages.empty}">None</p>
+  <ul class="list-group">
+    <li class="list-group-item d-flex align-items-center gap-3" th:each="image : ${homeHeroImages}">
+      <img th:src="@{'/uploads/' + ${image.imagePath}}" alt=""
+           style="width:64px;height:48px;object-fit:cover" class="rounded" loading="lazy">
+      <span class="flex-grow-1">Homepage background photo</span>
+      <form th:action="@{/admin/archive/home-hero-image/{id}/restore(id=${image.id})}" method="post">
+        <button class="btn btn-sm btn-outline-primary" type="submit">Restore</button>
+      </form>
+    </li>
+  </ul>
 </main>
 <th:block th:replace="~{fragments :: scripts}"></th:block>
 </body>

@@ -1,0 +1,111 @@
+<div class="site-shell" [class.admin-site-shell]="isAdminRoute()">
+@if (!isAdminRoute()) {
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span class="topbar-note">A place to learn, grow and find your path</span>
+      <div class="topbar-links">
+        @if (content()['CONTACT_PHONE']) {
+          <a [href]="'tel:' + content()['CONTACT_PHONE']">Call the school</a>
+        }
+        @if (content()['CONTACT_EMAIL']) {
+          <a [href]="'mailto:' + content()['CONTACT_EMAIL']">Email us</a>
+        }
+      </div>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" routerLink="/" (click)="closeMenu()" aria-label="Green Valley Public School home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 39V22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M24 26C11 25 8 16 9 8c9-1 18 2 19 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 31c2-10 9-15 17-15 1 9-4 17-17 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 14c3 2 6 5 8 9m12-2c-4 2-7 5-10 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>{{ content()['SCHOOL_NAME'] || 'Green Valley Public School' }}</strong>
+          <small>Learning · Character · Community</small>
+        </span>
+      </a>
+
+      <button class="menu-toggle" type="button" (click)="toggleMenu()"
+              [attr.aria-expanded]="menuOpen()" aria-controls="primary-navigation"
+              aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="primary-navigation" class="main-nav" [class.is-open]="menuOpen()" aria-label="Main navigation">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
+        <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About</a>
+        <a routerLink="/admissions" routerLinkActive="active" (click)="closeMenu()">Admissions</a>
+        <a routerLink="/facilities" routerLinkActive="active" (click)="closeMenu()">Facilities</a>
+        <a routerLink="/gallery" routerLinkActive="active" (click)="closeMenu()">Gallery</a>
+        <a routerLink="/notices" routerLinkActive="active" (click)="closeMenu()">Notices</a>
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact</a>
+        <a class="nav-cta" routerLink="/admissions" (click)="closeMenu()">Explore admissions <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  @if (apiError()) {
+    <div class="container api-alert" role="status">{{ apiError() }}</div>
+  }
+}
+
+<main id="main-content">
+  <router-outlet />
+</main>
+
+@if (!isAdminRoute()) {
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-about">
+        <a class="brand footer-brand" routerLink="/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 39V22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M24 26C11 25 8 16 9 8c9-1 18 2 19 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 31c2-10 9-15 17-15 1 9-4 17-17 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 14c3 2 6 5 8 9m12-2c-4 2-7 5-10 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>{{ content()['SCHOOL_NAME'] || 'Green Valley Public School' }}</strong>
+            <small>Learning · Character · Community</small>
+          </span>
+        </a>
+        <p>Thoughtful learning, strong relationships, and room for every student to grow.</p>
+      </div>
+      <div class="footer-links">
+        <h2>Explore</h2>
+        <a routerLink="/about">Our school</a>
+        <a routerLink="/admissions">Admissions</a>
+        <a routerLink="/facilities">Campus facilities</a>
+        <a routerLink="/gallery">School gallery</a>
+      </div>
+      <div class="footer-links">
+        <h2>Get in touch</h2>
+        @if (content()['CONTACT_ADDRESS']) {
+          <p>{{ content()['CONTACT_ADDRESS'] }}</p>
+        }
+        @if (content()['CONTACT_PHONE']) {
+          <a [href]="'tel:' + content()['CONTACT_PHONE']">{{ content()['CONTACT_PHONE'] }}</a>
+        }
+        @if (content()['CONTACT_EMAIL']) {
+          <a [href]="'mailto:' + content()['CONTACT_EMAIL']">{{ content()['CONTACT_EMAIL'] }}</a>
+        }
+        <a routerLink="/contact">Contact details <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© {{ currentYear }} {{ content()['SCHOOL_NAME'] || 'Green Valley Public School' }}</span>
+        <a routerLink="/feedback">Share feedback</a>
+        <a routerLink="/admin/login">Admin login</a>
+      </div>
+    </div>
+  </footer>
+}
+</div>

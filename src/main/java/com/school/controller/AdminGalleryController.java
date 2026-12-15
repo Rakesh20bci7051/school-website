@@ -37,6 +37,7 @@ public class AdminGalleryController {
     public String list(@RequestParam(required = false) Long edit, @RequestParam(defaultValue = "0") int page, Model m) {
         addList(m, page);
         m.addAttribute("album", edit == null ? new GalleryAlbum() : albums.findById(edit).orElse(new GalleryAlbum()));
+        m.addAttribute("categories", GalleryAlbum.CATEGORIES);
         return "admin/albums";
     }
 
@@ -50,6 +51,7 @@ public class AdminGalleryController {
                 : albums.findById(form.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         a.setTitle(form.getTitle().trim());
         a.setDescription(form.getDescription() == null || form.getDescription().isBlank() ? null : form.getDescription().trim());
+        a.setCategory(form.getCategory());
         albums.save(a);
         ra.addFlashAttribute("success", "Album saved.");
         return "redirect:/admin/albums";
@@ -123,5 +125,6 @@ public class AdminGalleryController {
 
     private void addList(Model m, int page) {
         m.addAttribute("page", albums.findByDeletedFalseOrderByCreatedAtDesc(PageRequest.of(Math.max(page, 0), 10)));
+        m.addAttribute("categories", GalleryAlbum.CATEGORIES);
     }
 }

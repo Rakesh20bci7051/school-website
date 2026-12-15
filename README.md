@@ -28,14 +28,30 @@ Tables are created automatically (`ddl-auto=update`). For long-term production u
 ## Where things are
 | Area | Location |
 |------|----------|
-| Entities (8 tables) | `model/` |
+| Entities (11 tables) | `model/` |
 | Public pages | `PublicController`, `FeedbackController`, `templates/*.html` |
-| Admin panel | `Admin*Controller`, `templates/admin/*.html` |
+| Admin panels | `Admin*Controller`, `templates/admin/*.html`; Angular `/app/#/admin/login` |
 | Security (BCrypt, CSRF, one admin) | `config/SecurityConfig` |
 | Upload validation + image compression | `service/FileStorageService` |
 | Spam protection | honeypot field + `service/RateLimiter` (3 per 10 min per IP, see `application.properties`) |
 | Daily backup (02:00) | `service/BackupService` |
 | Soft delete | `model/Archivable` + Admin > Archive |
+
+## Angular public site
+
+The Angular frontend is an optional second client of the same Spring backend. The existing Thymeleaf pages and `/admin` panel remain available. Angular includes its own authenticated admin workspace at `/app/#/admin/login`.
+
+Run the backend, then in a second terminal:
+```
+cd frontend
+npm install
+npm start
+```
+Open `http://localhost:4200/app/` for the public website or `http://localhost:4200/app/#/admin/login` for the Angular admin workspace. The Angular dev server proxies `/api`, `/admin`, and `/uploads` to Spring Boot on port 8080. Both admin interfaces manage the same database and uploaded files.
+
+To package the Angular frontend with Spring Boot, run `npm run build:server` from `frontend`, then build/run the Spring application. The built frontend is served at `/app`; generated files under `src/main/resources/static/app` are ignored by Git.
+
+Angular's public API is under `/api/public`. The authenticated `/api/admin/**` API powers content, notices, gallery, facilities, fees, leadership, timeline and events, homepage photos, feedback moderation, archive/restore, and account settings. Timeline milestones and completed events are managed in Angular Admin and displayed chronologically on the About page. Mutations use the existing session CSRF token from `GET /api/public/csrf`. Gallery requests accept a `category` filter (`Campus`, `Classrooms`, `Sports`, `Cultural`, or `Achievements`); omit it to show all albums. Uploaded images and documents remain available at `/uploads/**`.
 
 ## Settings (`application.properties`)
 - `app.upload-dir` where PDFs and photos are stored (default `./uploads`)
